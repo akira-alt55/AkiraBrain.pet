@@ -4379,7 +4379,7 @@
 
         function applySiteTheme(theme, save = true) {
             activeSiteTheme = theme || 'red';
-            document.body.classList.remove('theme-red', 'theme-halloween', 'theme-winter');
+            document.body.classList.remove('theme-red', 'theme-halloween', 'theme-winter', 'theme-ocean', 'theme-neon');
             document.body.classList.add(`theme-${activeSiteTheme}`);
             const snow = document.getElementById('theme-snow');
             const icon = document.getElementById('site-season-icon');
@@ -4388,7 +4388,7 @@
             if (activeSiteTheme === 'winter') {
                 if (icon) icon.innerText = '❄️';
                 if (label) label.innerText = '[Winter Edition]';
-                if (snow && snow.children.length === 0) {
+                if (snow && (typeof seasonEffectsEnabled === 'undefined' || seasonEffectsEnabled) && snow.children.length === 0) {
                     for (let i = 0; i < 22; i++) {
                         const fl = document.createElement('div');
                         fl.className = 'snowflake';
@@ -4540,6 +4540,7 @@
         function setSeasonTheme(theme) {
             if (!['winter','red','ocean','neon'].includes(theme)) return;
             applySiteTheme(theme, true);
+            try { localStorage.setItem('akira_season_theme', theme); } catch(e) {}
             showToast('Тема оформления изменена!', 'success');
             playSound('click');
         }
