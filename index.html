@@ -1452,20 +1452,6 @@
         }
 
         @media(max-width:600px){.upgrader-panel{padding:16px}.upgrade-wheel-wrapper{width:min(330px,85vw);height:min(330px,85vw)}.upgrade-wheel-center{width:43%;height:43%}.upgrader-slots-row{gap:8px}.upgrader-slot{height:145px}}
-    
-        /* AkiraBrain 2.0 polish */
-        .brainrot-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) 190px auto;gap:12px;align-items:center;margin:0 0 18px;padding:16px;background:linear-gradient(135deg,rgba(255,51,79,.12),rgba(17,19,25,.94));border:1px solid rgba(255,83,109,.25);border-radius:18px}
-        .brainrot-toolbar input,.brainrot-toolbar select,.dex-search{width:100%;min-width:0;padding:12px 14px;border:1px solid var(--panel-border);border-radius:11px;background:#090b11;color:var(--text);outline:none;font-size:.95rem}
-        .brainrot-toolbar input:focus,.brainrot-toolbar select:focus,.dex-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
-        .favorite-filter{white-space:nowrap;background:rgba(255,51,79,.1);border:1px solid var(--panel-border);color:var(--text);border-radius:11px;padding:12px 15px;font-weight:700;cursor:pointer}
-        .favorite-filter.active{border-color:var(--accent);color:var(--accent);background:rgba(255,51,79,.18)}
-        .case-card{position:relative;overflow:hidden}.case-card::before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .25s}.case-card:hover::before{opacity:1}
-        .case-favorite{position:absolute;top:12px;right:12px;z-index:3;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.13);background:rgba(5,6,10,.82);color:#a8a8b3;font-size:20px;cursor:pointer}.case-favorite.active{color:#ffd166;border-color:#ffd166;background:rgba(255,209,102,.13)}
-        .dex-header{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:4px 0 18px;flex-wrap:wrap}.dex-header h2{color:var(--accent);font-size:1.55rem}
-        .dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}.dex-card{min-width:0;padding:15px 12px;border:1px solid var(--panel-border);border-radius:15px;background:linear-gradient(145deg,#171923,#0b0d13);text-align:center;transition:transform .2s,border-color .2s,box-shadow .2s}.dex-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 28px rgba(255,51,79,.12)}
-        .dex-card img{width:88px;height:88px;object-fit:contain;border-radius:12px;margin:0 auto 10px;display:block}.dex-card b{display:block;overflow-wrap:anywhere;font-size:.9rem;min-height:2.4em}.dex-card small{display:block;color:var(--warning);margin-top:7px;font-weight:700}.dex-count{color:var(--text-secondary);font-size:.9rem}.brainrot-toolbar .toolbar-label{color:var(--text-secondary);font-size:.78rem;display:block;margin:0 0 5px 2px}
-        @media(max-width:700px){.brainrot-toolbar{grid-template-columns:1fr}.favorite-filter{width:100%}main{padding:13px}.cases-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.case-card{padding:12px}.case-img{height:130px}.dex-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}}
-        @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
     </style>
 </head>
 <body>
@@ -1631,7 +1617,6 @@
 
     <nav>
         <button class="tab-btn active" onclick="switchTab('cases', event)">📦 Кейсы</button>
-        <button class="tab-btn" onclick="switchTab('dex', event)">🧠 Брейнрот-декс</button>
         <button class="tab-btn" onclick="switchTab('inventory', event)">🎒 Инвентарь</button>
         <button class="tab-btn" onclick="switchTab('profile', event)">👤 Профиль</button>
         <button class="tab-btn" onclick="switchTab('referral', event)">🤝 Партнерство</button>
@@ -1645,11 +1630,6 @@
 
     <main>
         <div id="cases" class="tab-content active">
-            <div class="brainrot-toolbar">
-                <div><label class="toolbar-label" for="case-search">Поиск кейса</label><input id="case-search" type="search" placeholder="🔎 Название кейса..." oninput="renderCasesGrid()"></div>
-                <div><label class="toolbar-label" for="case-sort">Сортировка</label><select id="case-sort" onchange="renderCasesGrid()"><option value="default">По умолчанию</option><option value="price-up">Сначала дешевле</option><option value="price-down">Сначала дороже</option><option value="name">По названию</option></select></div>
-                <button id="favorite-filter" class="favorite-filter" onclick="toggleFavoriteFilter()">☆ Избранные</button>
-            </div>
             <div class="case-categories">
                 <button class="cat-btn active" onclick="filterCases('all', event)">✨ Все кейсы</button>
                 <button class="cat-btn" onclick="filterCases('free', event)">🎁 Бесплатные</button>
@@ -1660,12 +1640,6 @@
                 <button class="cat-btn" onclick="filterCases('farm', event)">⚡ Фарм-кейсы</button>
             </div>
             <div class="cases-grid" id="cases-grid-container"></div>
-        </div>
-
-        <div id="dex" class="tab-content">
-            <div class="dex-header"><div><h2>🧠 Brainrot Dex</h2><p style="color:var(--text-secondary);margin-top:5px">Полный каталог брейнротов из кейсов.</p></div><div class="dex-count" id="dex-count">Предметов: 0</div></div>
-            <input id="dex-search" class="dex-search" type="search" placeholder="🔎 Найти брейнрота..." oninput="renderBrainrotDex()" style="margin-bottom:16px">
-            <div id="dex-grid" class="dex-grid"></div>
         </div>
 
         <div id="inventory" class="tab-content">
@@ -2706,7 +2680,6 @@
             if (targetTab) targetTab.classList.add('active');
             if (event && event.currentTarget) event.currentTarget.classList.add('active');
 
-            if (tabId === 'dex') renderBrainrotDex();
             if (tabId === 'inventory') renderInventory();
             if (tabId === 'profile') renderProfileTab();
             if (tabId === 'referral') renderReferralTab();
@@ -3404,55 +3377,17 @@
             renderCasesGrid();
         }
 
-        let favoriteCaseKeys = new Set();
-        try { favoriteCaseKeys = new Set(JSON.parse(localStorage.getItem('akirabrain_favorite_cases') || '[]')); } catch(e) {}
-        let showFavoriteCasesOnly = false;
-        function toggleFavoriteCase(encodedKey, event) {
-            if (event) event.stopPropagation();
-            const key = decodeURIComponent(encodedKey);
-            if (favoriteCaseKeys.has(key)) favoriteCaseKeys.delete(key); else favoriteCaseKeys.add(key);
-            localStorage.setItem('akirabrain_favorite_cases', JSON.stringify([...favoriteCaseKeys]));
-            renderCasesGrid();
-        }
-        function toggleFavoriteFilter() {
-            showFavoriteCasesOnly = !showFavoriteCasesOnly;
-            const button = document.getElementById('favorite-filter');
-            if (button) { button.classList.toggle('active', showFavoriteCasesOnly); button.textContent = showFavoriteCasesOnly ? '★ Показать все' : '☆ Избранные'; }
-            renderCasesGrid();
-        }
-        function escapeBrainrotHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-        }
-        function renderBrainrotDex() {
-            const grid = document.getElementById('dex-grid'), count = document.getElementById('dex-count');
-            if (!grid) return;
-            const query = (document.getElementById('dex-search')?.value || '').trim().toLowerCase();
-            const items = getAllUniqueBrainrots().filter(item => item.name.toLowerCase().includes(query));
-            if (count) count.textContent = 'Предметов: ' + items.length;
-            grid.innerHTML = items.length ? items.map(item => {
-                const name = escapeBrainrotHtml(item.name), icon = escapeBrainrotHtml(item.icon || '');
-                const price = Number(item.price) || 0;
-                return '<article class="dex-card"><img src="' + icon + '" alt="' + name + '" loading="lazy" onerror="this.style.visibility=\'hidden\'"><b>' + name + '</b><small>' + price.toLocaleString('ru-RU') + ' 🪙</small></article>';
-            }).join('') : '<div class="empty-text">Ничего не найдено. Попробуй другое название.</div>';
-        }
-
         function renderCasesGrid() {
             const container = document.getElementById('cases-grid-container');
             if (!container) return;
             let html = '';
             let count = 0;
-            const query = (document.getElementById('case-search')?.value || '').trim().toLowerCase();
-            const sortMode = document.getElementById('case-sort')?.value || 'default';
-            let caseEntries = Object.entries(defaultCasesData || {}).filter(([key, c]) => {
+
+            for (let key in defaultCasesData) {
+                const c = defaultCasesData[key];
                 const cat = c.category || 'regular';
-                return (currentCaseFilter === 'all' || cat === currentCaseFilter)
-                    && (!showFavoriteCasesOnly || favoriteCaseKeys.has(key))
-                    && (!query || String(c.title || '').toLowerCase().includes(query));
-            });
-            if (sortMode === 'price-up') caseEntries.sort((a,b) => Number(a[1].price || 0) - Number(b[1].price || 0));
-            if (sortMode === 'price-down') caseEntries.sort((a,b) => Number(b[1].price || 0) - Number(a[1].price || 0));
-            if (sortMode === 'name') caseEntries.sort((a,b) => String(a[1].title || '').localeCompare(String(b[1].title || ''), 'ru'));
-            for (const [key, c] of caseEntries) {
+                if (currentCaseFilter !== 'all' && cat !== currentCaseFilter) continue;
+
                 count++;
                 const priceText = c.price === 0 ? 'Бесплатно' : `${c.price} Braincoins`;
                 const borderColor = c.isAccent ? 'style="border-color: var(--accent);"' : '';
@@ -3460,7 +3395,6 @@
                 const btnStyle = c.isAccent ? 'style="background: linear-gradient(135deg, var(--accent), #991b1b);"' : '';
                 const btnId = key === 'free' ? 'id="free-btn"' : '';
 
-                const favoriteButton = '<button class="case-favorite ' + (favoriteCaseKeys.has(key) ? 'active' : '') + '" aria-label="Избранное" title="Избранное" onclick="toggleFavoriteCase(\\'' + encodeURIComponent(key) + '\\', event)">' + (favoriteCaseKeys.has(key) ? '★' : '☆') + '</button>';
                 html += `
                 <div class="case-card" ${borderColor} onclick="playSound('click'); openFullscreenCaseModal('${key}')">
                     <div>
