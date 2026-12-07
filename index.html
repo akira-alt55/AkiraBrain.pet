@@ -3422,6 +3422,13 @@ body:not(.device-mobile) #profile-main.tab-content.active:has(> #profile-subnav)
 .bon-panel { display:none; }
 .bon-panel.active { display:block; }
 
+    
+.raffle-wheel-wrap{position:relative;width:min(320px,86vw);height:min(320px,86vw);margin:10px auto}
+#raffle-canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 4px rgba(200,140,255,.45),0 0 30px rgba(140,60,255,.35)}
+.raffle-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:22px solid #ffd76a;filter:drop-shadow(0 0 8px rgba(255,215,106,.7));z-index:2}
+.raffle-members{display:flex;flex-wrap:wrap;gap:6px}
+.raffle-members span{background:rgba(20,8,40,.9);border:1px solid rgba(180,120,255,.3);border-radius:999px;padding:6px 10px;font-size:.78rem;color:#e0d0ff}
+
     </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
@@ -3597,6 +3604,7 @@ body:not(.device-mobile) #profile-main.tab-content.active:has(> #profile-subnav)
         <button class="tab-btn active" onclick="switchTab('cases', event)">📦 Кейсы</button>
         <button class="tab-btn" onclick="switchTab('minigames', event)">🎮 Мини-игры</button>
                 <button class="tab-btn" id="nav-profile-btn" onclick="switchTab('profile-main', event)"><span id="nav-avatar" class="nav-av">👤</span> Профиль<span class="gift-dot"></span></button>
+        <button class="tab-btn" id="nav-promo-btn" onclick="switchTab('promo', event)">🎟️ Промокоды</button>
         <button class="tab-btn" id="nav-bonuses-btn" onclick="switchTab('bonuses', event)">🎁 Бонусы</button>
         <button class="tab-btn" id="nav-requests-btn" onclick="switchTab('requests', event)" style="display: none;">📋 Заявки (Админ)</button>
         <button class="tab-btn" id="nav-admin-content-btn" onclick="switchTab('admin-content', event)" style="display: none; color: var(--warning);">⚙️ Админка (Контент)</button>
@@ -3642,6 +3650,11 @@ body:not(.device-mobile) #profile-main.tab-content.active:has(> #profile-subnav)
                 </div>
             </div>
             <div class="pm-stats" id="pm-stats"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px">
+                <button class="btn" style="width:auto;padding:10px 14px;font-size:.8rem" onclick="switchTab('promo')">🎟️ Промокод</button>
+                <button class="btn" style="width:auto;padding:10px 14px;font-size:.8rem" onclick="switchTab('profile')">💳 Пополнение</button>
+                <button class="btn" style="width:auto;padding:10px 14px;font-size:.8rem" onclick="switchTab('withdraw')">📤 Вывод</button>
+            </div>
             <div class="profile-card" style="margin-top:14px">
                 <div class="inventory-header-actions" style="margin-bottom:12px">
                     <div>
@@ -3914,10 +3927,33 @@ body:not(.device-mobile) #profile-main.tab-content.active:has(> #profile-subnav)
                     <button class="bon-btn" data-bon="ach" onclick="switchBonusPanel('ach', this)">🏅 Достижения</button>
                 </div>
                 <div class="bon-panel active" id="bon-raffles">
-                    <div class="profile-card" style="text-align:center">
-                        <h2 style="color:var(--accent);margin-bottom:8px">🎡 Розыгрыши</h2>
-                        <p style="color:var(--text-secondary);font-size:.9rem;margin-bottom:12px">Скоро здесь можно будет создавать колесо на вылет (платные и бесплатные). Следи за обновлениями!</p>
-                        <div id="raffles-list" class="empty-text">Активных розыгрышей пока нет</div>
+                    <div class="profile-card" id="raffle-garama-card">
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px">
+                            <div>
+                                <h2 style="color:var(--accent);margin:0 0 4px">🎡 ГАРАМА</h2>
+                                <div style="color:var(--text-secondary);font-size:.88rem">Приз: <b style="color:#ffd76a">Garama And Madundung</b></div>
+                            </div>
+                            <div id="raffle-status" style="font-weight:800;color:#c77dff">Загрузка…</div>
+                        </div>
+                        <div style="display:grid;gap:8px;font-size:.9rem;color:var(--text-secondary);margin-bottom:14px">
+                            <div>• Условие: открыть <b>5 кейсов</b> за всё время на сайте</div>
+                            <div>• Лимит: <b>15</b> участников</div>
+                            <div>• Старт по расписанию: <b>20 декабря 2026, 20:00</b> (можно крутить раньше админу)</div>
+                        </div>
+                        <div class="raffle-wheel-wrap">
+                            <canvas id="raffle-canvas" width="420" height="420"></canvas>
+                            <div class="raffle-pointer"></div>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 8px">
+                            <button class="btn" id="raffle-join-btn" onclick="joinGaramaRaffle()">Вступить</button>
+                            <button class="btn" id="raffle-spin-btn" style="display:none;background:linear-gradient(135deg,#ffd76a,#ff9a1a);color:#1a1000" onclick="spinGaramaRaffle()">Крутить колесо (админ)</button>
+                        </div>
+                        <div id="raffle-msg" class="msg" style="margin-top:8px"></div>
+                        <div style="margin-top:14px">
+                            <h3 style="color:var(--accent);font-size:.95rem;margin-bottom:8px">Участники <span id="raffle-count">0</span>/15</h3>
+                            <div id="raffle-members" class="raffle-members"></div>
+                        </div>
+                        <div id="raffle-winner" style="margin-top:12px;text-align:center;font-weight:800;color:#ffd76a"></div>
                     </div>
                 </div>
                 <div class="bon-panel" id="bon-daily">
@@ -7468,7 +7504,7 @@ function switchMiniGame(gameId, event) {
         ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if ((LAST_CHRISTMAS_URL || document.getElementById('xmas-data')) && !localStorage.getItem('akirabrain_xmas_off')) xmasStart(); }, { once: true }));
     // ===== Профиль, история, бонусы, партнёрка, настройки =====
         const PROFILE_GROUP = ['profile-main', 'profile-history', 'profile', 'withdraw', 'inventory', 'referral', 'promo', 'daily', 'ach', 'top'];
-        const SUB_TABS = [['profile-main', '👤 Профиль'], ['profile-history', '📜 История'], ['profile', '💳 Пополнение'], ['withdraw', '📤 Вывод'], ['referral', '🤝 Партнёрство'], ['promo', '🎟️ Промокоды'], ['top', '🏆 Топ']];
+        const SUB_TABS = [['profile-main', '👤 Профиль'], ['profile-history', '📜 История'], ['profile', '💳 Пополнение'], ['withdraw', '📤 Вывод'], ['inventory', '🎒 Инвентарь'], ['referral', '🤝 Партнёрство'], ['promo', '🎟️ Промокоды'], ['top', '🏆 Топ']];
         let _subnav = null;
         function getSubnav() {
             if (!_subnav) {
@@ -7478,6 +7514,156 @@ function switchMiniGame(gameId, event) {
             return _subnav;
         }
         
+        
+        // ===== GARAMA RAFFLE =====
+        const GARAMA_RAFFLE_KEY = 'akirabrain_raffle_garama_v1';
+        const GARAMA_START_TS = Date.parse('2026-12-20T20:00:00+02:00');
+        function loadGaramaRaffle() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(GARAMA_RAFFLE_KEY) || 'null');
+                if (raw && Array.isArray(raw.members)) return raw;
+            } catch (e) {}
+            return { members: [], winner: null, spun: false };
+        }
+        function saveGaramaRaffle(data) {
+            try { localStorage.setItem(GARAMA_RAFFLE_KEY, JSON.stringify(data)); } catch (e) {}
+            try {
+                if (!remoteCloudData) remoteCloudData = {};
+                remoteCloudData.raffleGarama = data;
+            } catch (e) {}
+        }
+        function isAkiraAdmin() {
+            return !!(currentUser && String(currentUser).toLowerCase() === 'akira');
+        }
+        function renderRaffles() {
+            const data = loadGaramaRaffle();
+            // merge cloud if has more members
+            try {
+                const cloud = remoteCloudData && remoteCloudData.raffleGarama;
+                if (cloud && Array.isArray(cloud.members) && cloud.members.length > data.members.length) {
+                    data.members = cloud.members.slice(0, 15);
+                    if (cloud.winner) data.winner = cloud.winner;
+                    if (cloud.spun) data.spun = cloud.spun;
+                    saveGaramaRaffle(data);
+                }
+            } catch (e) {}
+            const st = document.getElementById('raffle-status');
+            const cnt = document.getElementById('raffle-count');
+            const mem = document.getElementById('raffle-members');
+            const joinBtn = document.getElementById('raffle-join-btn');
+            const spinBtn = document.getElementById('raffle-spin-btn');
+            const winEl = document.getElementById('raffle-winner');
+            const msg = document.getElementById('raffle-msg');
+            if (!st) return;
+            const n = data.members.length;
+            if (cnt) cnt.innerText = n;
+            if (mem) mem.innerHTML = n ? data.members.map(u => `<span>@${u}</span>`).join('') : '<span style="opacity:.7">Пока никого</span>';
+            const joined = currentUser && data.members.some(u => String(u).toLowerCase() === String(currentUser).toLowerCase());
+            const full = n >= 15;
+            const now = Date.now();
+            if (data.spun && data.winner) {
+                st.innerText = 'Завершён';
+                st.style.color = '#ffd76a';
+                if (joinBtn) { joinBtn.disabled = true; joinBtn.innerText = 'Завершено'; }
+                if (winEl) winEl.innerText = 'Победитель: ' + data.winner;
+            } else if (full) {
+                st.innerText = 'Набор закрыт (15/15)';
+                st.style.color = '#ff8a8a';
+                if (joinBtn) { joinBtn.disabled = true; joinBtn.innerText = 'Мест нет'; }
+            } else if (joined) {
+                st.innerText = 'Ты в розыгрыше';
+                st.style.color = '#8dffb5';
+                if (joinBtn) { joinBtn.disabled = true; joinBtn.innerText = 'Вы уже вступили'; }
+            } else {
+                st.innerText = now >= GARAMA_START_TS ? 'Можно крутить' : 'Идёт набор';
+                st.style.color = '#c77dff';
+                if (joinBtn) { joinBtn.disabled = false; joinBtn.innerText = 'Вступить'; }
+            }
+            if (spinBtn) spinBtn.style.display = isAkiraAdmin() && !data.spun && n > 0 ? 'inline-block' : 'none';
+            if (msg) { msg.className = 'msg'; msg.innerText = ''; }
+            drawRaffleWheel(data.members, 0);
+        }
+        function joinGaramaRaffle() {
+            playSound('click');
+            const msg = document.getElementById('raffle-msg');
+            const fail = t => { if (msg) { msg.className = 'msg error'; msg.innerText = t; } };
+            if (!currentUser) { openAuthModal(); return; }
+            const data = loadGaramaRaffle();
+            if (data.spun) return fail('Розыгрыш уже завершён');
+            if (data.members.length >= 15) return fail('Лимит 15 человек');
+            if (data.members.some(u => String(u).toLowerCase() === String(currentUser).toLowerCase())) return fail('Вы уже в розыгрыше');
+            const cases = Number(userStats.case || 0);
+            if (cases < 5) return fail('Нужно открыть минимум 5 кейсов (сейчас: ' + cases + ')');
+            data.members.push(currentUser);
+            saveGaramaRaffle(data);
+            try { if (typeof saveUserData === 'function') saveUserData(); } catch(e) {}
+            try { if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); } catch(e) {}
+            if (msg) { msg.className = 'msg success'; msg.innerText = 'Вы вступили в ГАРАМА!'; }
+            renderRaffles();
+        }
+        function drawRaffleWheel(members, rotDeg) {
+            const canvas = document.getElementById('raffle-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height, cx = w/2, cy = h/2, r = w/2 - 8;
+            ctx.clearRect(0,0,w,h);
+            const list = members.length ? members : ['Пусто'];
+            const n = list.length;
+            const colors = ['#6a3cff','#9b5cff','#3d1a80','#c77dff','#4a2aa0','#8b5cff','#5a3dbb','#b48cff'];
+            for (let i = 0; i < n; i++) {
+                const a0 = -Math.PI/2 + (i/n)*Math.PI*2;
+                const a1 = -Math.PI/2 + ((i+1)/n)*Math.PI*2;
+                ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a0,a1); ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length]; ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.stroke();
+                ctx.save();
+                ctx.translate(cx,cy);
+                ctx.rotate((a0+a1)/2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 16px Unbounded, sans-serif';
+                const label = String(list[i]).slice(0,12);
+                ctx.fillText(label, r - 16, 6);
+                ctx.restore();
+            }
+            ctx.beginPath(); ctx.arc(cx,cy,r*0.18,0,Math.PI*2);
+            ctx.fillStyle = '#120828'; ctx.fill();
+            ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 4; ctx.stroke();
+            canvas.style.transform = 'rotate(' + (rotDeg||0) + 'deg)';
+            canvas.style.transition = 'transform 4.5s cubic-bezier(0.12,0.75,0.12,1)';
+        }
+        let _raffleSpinning = false;
+        function spinGaramaRaffle() {
+            if (!isAkiraAdmin()) { showToast('Только админ', 'error'); return; }
+            if (_raffleSpinning) return;
+            const data = loadGaramaRaffle();
+            if (!data.members.length) { showToast('Нет участников', 'error'); return; }
+            if (data.spun) { showToast('Уже крутили', 'error'); return; }
+            _raffleSpinning = true;
+            const n = data.members.length;
+            const idx = Math.floor(Math.random() * n);
+            const seg = 360 / n;
+            // pointer at top; wheel rotates so segment idx lands at top
+            const target = 360 * 6 + (360 - (idx * seg + seg/2));
+            drawRaffleWheel(data.members, 0);
+            requestAnimationFrame(() => {
+                const canvas = document.getElementById('raffle-canvas');
+                if (canvas) canvas.style.transform = 'rotate(' + target + 'deg)';
+            });
+            playSound('open');
+            setTimeout(() => {
+                data.winner = data.members[idx];
+                data.spun = true;
+                saveGaramaRaffle(data);
+                _raffleSpinning = false;
+                confetti(120);
+                showToast('Победитель: ' + data.winner, 'success');
+                renderRaffles();
+                const winEl = document.getElementById('raffle-winner');
+                if (winEl) winEl.innerText = 'Победитель: ' + data.winner + ' · Garama And Madundung';
+            }, 4800);
+        }
+
         function switchBonusPanel(id, btn) {
             document.querySelectorAll('.bon-panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.bon-subnav .bon-btn').forEach(b => b.classList.remove('active'));
@@ -7486,6 +7672,7 @@ function switchMiniGame(gameId, event) {
             if (btn) btn.classList.add('active');
             if (id === 'daily') { try { renderDailyInto('daily-grid-bon', 'daily-btn-bon', 'daily-timer-bon'); } catch(e) { try { renderDaily(); } catch(e2) {} } }
             if (id === 'ach') { try { renderAch(); } catch(e) {} }
+            if (id === 'raffles') { try { renderRaffles(); } catch(e) {} }
         }
 
         function switchTab(tabId, event) {
@@ -7495,8 +7682,14 @@ function switchMiniGame(gameId, event) {
                 const nb = document.getElementById('nav-bonuses-btn'); if (nb) nb.classList.add('active');
                 try { renderAch(); } catch(e) {}
                 try { renderDailyInto('daily-grid-bon', 'daily-btn-bon', 'daily-timer-bon'); } catch(e) {}
+                try { renderRaffles(); } catch(e) {}
             }
-            if (!PROFILE_GROUP.includes(tabId) && tabId !== 'bonuses') document.querySelectorAll('nav .tab-btn').forEach(b => b.classList.toggle('active', (b.getAttribute('onclick') || '').includes("'" + tabId + "'")));
+            if (tabId === 'promo') {
+                document.querySelectorAll('nav .tab-btn').forEach(b => b.classList.remove('active'));
+                const nb = document.getElementById('nav-promo-btn'); if (nb) nb.classList.add('active');
+                // still show profile subnav context for promo
+            }
+            if (!PROFILE_GROUP.includes(tabId) && tabId !== 'bonuses' && tabId !== 'promo') document.querySelectorAll('nav .tab-btn').forEach(b => b.classList.toggle('active', (b.getAttribute('onclick') || '').includes("'" + tabId + "'")));
             if (PROFILE_GROUP.includes(tabId)) {
                 const p = document.getElementById(tabId);
                 // no left menu on main profile
