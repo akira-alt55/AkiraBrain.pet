@@ -5337,6 +5337,42 @@ nav .tab-btn {
 .live-drops-mobile .og-from-foot { padding: 4px 6px 6px; }
 .live-drops-mobile .og-profile-btn { padding: 5px 6px; font-size: 0.72rem; }
 
+    
+.tg-login-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: none;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 0 0 14px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #2AABEE 0%, #229ED9 55%, #1b8ec4 100%);
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(34, 158, 217, 0.35);
+}
+.tg-login-btn:hover { filter: brightness(1.06); }
+.tg-login-btn:active { transform: scale(0.99); }
+.tg-login-ico {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: rgba(255,255,255,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.35rem;
+}
+.tg-login-btn b { display: block; font-size: 0.98rem; }
+.tg-login-btn small { display: block; opacity: 0.9; font-size: 0.75rem; margin-top: 2px; }
+.auth-or {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
     </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
@@ -5543,10 +5579,18 @@ nav .tab-btn {
     <div id="auth-modal" class="modal">
         <div class="qty-box" style="max-width: 440px; text-align: left;">
             <h2 style="margin-bottom: 5px; color: var(--accent); text-align: center;">❄️ Вход в аккаунт</h2>
-            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 15px; text-align: center;">Пароль не нужен. Один ник — один аккаунт навсегда, он привязан к вашему устройству. Занятый ник использовать нельзя.</p>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 15px; text-align: center;">Войди через Telegram в 1 клик или создай ник. Аккаунт сохраняется в облаке и на устройстве.</p>
             
             <div id="saved-accounts-list" style="max-height: 160px; overflow-y: auto; margin-bottom: 15px; padding-right: 4px;"></div>
 
+            <button type="button" id="tg-login-btn" class="tg-login-btn" onclick="loginViaTelegram()">
+                <span class="tg-login-ico">✈️</span>
+                <span>
+                    <b>Войти через Telegram</b>
+                    <small id="tg-login-hint">Быстрая регистрация по аккаунту Telegram</small>
+                </span>
+            </button>
+            <div class="auth-or">или ник на сайте</div>
             <div style="border-top: 1px solid var(--panel-border); padding-top: 15px;">
                 <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">Ваш ник (создать или войти):</label>
                 <div style="display: flex; gap: 8px; margin-bottom: 8px;">
@@ -9388,6 +9432,7 @@ function switchMiniGame(gameId, event) {
 
         // --- Telegram подписка ---
         const TG_CHANNEL = 'https://t.me/akirabrain';
+        // TG login bot: see TG_BOT_USERNAME above
         const FREE_SHARE_TEXT = '❄️ Заходи на AkiraBrain.pet и выбивай имбу!\nКейсы, апгрейды, розыгрыши — зимний вайб 🔥\n\nhttps://akirabrainpet.vercel.app/';
 
         function freeCaseReady() {
@@ -12419,6 +12464,175 @@ function switchMiniGame(gameId, event) {
                 writeLocalUserSnapshot(nick, Object.assign({}, best && best.data || {}, merged, { balance: merged.balance, inventory: merged.inventory }));
             } catch (e) {}
         }
+        async 
+        // ===== Telegram registration / login =====
+        const TG_BOT_USERNAME = 'akirasbrain_bot'; // username бота без @ (если другой — поменяй)
+        const TG_BOT_LINK = 'https://t.me/' + TG_BOT_USERNAME + '?start=play';
+
+        function tgUserToAccount(u) {
+            if (!u || !u.id) return null;
+            const id = String(u.id);
+            const uname = (u.username || '').trim();
+            const display = [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || uname || ('TG' + id);
+            // стабильный ключ аккаунта
+            const key = 'tg_' + id;
+            return {
+                key,
+                display: display.slice(0, 24),
+                username: uname,
+                photo: u.photo_url || '',
+                tgId: id
+            };
+        }
+
+        function applyTelegramSession(acc) {
+            try {
+                localStorage.setItem('akirabrain_tg_bind_' + acc.key, JSON.stringify({
+                    tgId: acc.tgId,
+                    username: acc.username,
+                    display: acc.display,
+                    photo: acc.photo,
+                    at: Date.now()
+                }));
+                localStorage.setItem('akirabrain_tg_last', acc.key);
+            } catch (e) {}
+            if (acc.photo) {
+                try {
+                    userAvatar = acc.photo;
+                    localStorage.setItem('akirabrain_avatar_' + acc.key, acc.photo);
+                } catch (e) {}
+            }
+            try {
+                // display name for profile
+                if (typeof userExtra === 'function') {
+                    /* stored in save later */
+                }
+                window._tgDisplayName = acc.display;
+            } catch (e) {}
+        }
+
+        async function completeTelegramLogin(acc) {
+            if (!acc) return showToast('Нет данных Telegram', 'error');
+            const msg = document.getElementById('auth-msg');
+            if (msg) { msg.className = 'msg'; msg.innerText = 'Входим через Telegram...'; }
+            // auth on cloud with stable key
+            let res = { ok: true, offline: true };
+            try {
+                res = await sb('app_auth', {
+                    p_nick: cleanKey(acc.key),
+                    p_disp: acc.display,
+                    p_dev: getDeviceId()
+                });
+            } catch (e) {
+                res = { ok: true, offline: true };
+            }
+            if (!res.ok && res.error === 'taken') {
+                // already exists — still load local/cloud
+                res = { ok: true };
+            }
+            if (!res.ok) {
+                if (msg) { msg.className = 'msg error'; msg.innerText = 'Не удалось войти через Telegram'; }
+                return;
+            }
+            applyTelegramSession(acc);
+            try {
+                if (typeof restoreServerData === 'function' && res.data) restoreServerData(acc.key, res.data);
+            } catch (e) {}
+            try {
+                loadUserData(acc.key);
+            } catch (e) {
+                currentUser = acc.key;
+                localStorage.setItem('akirabrain_current_user', acc.key);
+            }
+            // show nice name in UI
+            try {
+                const el = document.getElementById('current-username');
+                if (el) el.innerText = acc.display || acc.key;
+            } catch (e) {}
+            try {
+                const m = document.getElementById('auth-modal');
+                if (m) m.style.display = 'none';
+            } catch (e) {}
+            try { saveUserData(); } catch (e) {}
+            showToast('Вход через Telegram: ' + (acc.display || acc.key), 'success');
+            try { if (typeof renderProfile === 'function') renderProfile(); } catch (e) {}
+        }
+
+        function getTelegramWebAppUser() {
+            try {
+                const tg = window.Telegram && window.Telegram.WebApp;
+                if (!tg) return null;
+                try { tg.ready(); } catch (e) {}
+                const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+                if (u && u.id) return u;
+            } catch (e) {}
+            return null;
+        }
+
+        function loginViaTelegram() {
+            playSound('click');
+            // 1) Already inside Telegram Mini App — instant login
+            const wa = getTelegramWebAppUser();
+            if (wa) {
+                const acc = tgUserToAccount(wa);
+                return completeTelegramLogin(acc);
+            }
+            // 2) Browser: open bot / deep link, or Login Widget flow
+            // Try open bot in new tab; also show instructions
+            try {
+                const url = TG_BOT_LINK;
+                if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
+                    Telegram.WebApp.openTelegramLink(url);
+                } else {
+                    window.open(url, '_blank');
+                }
+            } catch (e) {
+                window.open(TG_BOT_LINK, '_blank');
+            }
+            const msg = document.getElementById('auth-msg');
+            if (msg) {
+                msg.className = 'msg';
+                msg.innerText = 'Открой бота в Telegram и нажми Start / Открыть сайт — вход будет автоматическим. Если бот другой — напиши админу username бота.';
+            }
+            showToast('Открой игру через Telegram-бота для входа', 'info');
+        }
+
+        // Login Widget callback (if widget script added on page)
+        window.onTelegramAuth = function (user) {
+            try {
+                const acc = tgUserToAccount(user);
+                completeTelegramLogin(acc);
+            } catch (e) {
+                showToast('Ошибка Telegram auth', 'error');
+            }
+        };
+
+        // Auto-login when opened as Mini App
+        (function autoTgLogin() {
+            function run() {
+                try {
+                    if (localStorage.getItem('akirabrain_current_user')) return;
+                    const wa = getTelegramWebAppUser();
+                    if (!wa) return;
+                    const acc = tgUserToAccount(wa);
+                    // soft auto: only if previously used TG on this device OR first visit
+                    const last = localStorage.getItem('akirabrain_tg_last');
+                    if (last || !localStorage.getItem('akirabrain_data_' + acc.key)) {
+                        // show as suggested on button
+                        const hint = document.getElementById('tg-login-hint');
+                        if (hint) hint.textContent = 'Войти как ' + (acc.display || acc.username || acc.key);
+                    }
+                    // auto complete if returning TG user
+                    if (last === acc.key || localStorage.getItem('akirabrain_data_' + acc.key)) {
+                        completeTelegramLogin(acc);
+                    }
+                } catch (e) {}
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 400); });
+            else setTimeout(run, 400);
+        })();
+
+
         async function registerUser() {
             playSound('click');
             const input = document.getElementById('auth-input').value.trim();
