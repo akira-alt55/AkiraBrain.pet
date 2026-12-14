@@ -5587,9 +5587,14 @@ nav .tab-btn {
                 <span class="tg-login-ico">✈️</span>
                 <span>
                     <b>Войти через Telegram</b>
-                    <small id="tg-login-hint">Быстрая регистрация по аккаунту Telegram</small>
+                    <small id="tg-login-hint">Через @akirasbrain_bot — 1 клик</small>
                 </span>
             </button>
+            <div id="tg-login-widget-wrap" style="display:flex;justify-content:center;margin:0 0 12px;min-height:0"></div>
+            <p id="tg-login-help" style="font-size:.8rem;color:var(--text-secondary);text-align:center;margin:0 0 12px;line-height:1.4">
+                Лучший способ: открой бота <b>@akirasbrain_bot</b> → кнопка <b>Открыть приложение</b>.<br>
+                Либо нажми кнопку выше и авторизуйся в Telegram.
+            </p>
             <div class="auth-or">или ник на сайте</div>
             <div style="border-top: 1px solid var(--panel-border); padding-top: 15px;">
                 <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 4px;">Ваш ник (создать или войти):</label>
@@ -6390,16 +6395,23 @@ nav .tab-btn {
     </div>
 
     <script>
-        // IMPORTANT: never localStorage.clear() on boot — it wiped balances
-        const CURRENT_RESET_VERSION = "v6_no_clear_balance_safe";
-
-        // Free case conditions v2 — one-time reset of loose honor flags
+        // v7: full wipe of old local accounts + session (one time)
+        const CURRENT_RESET_VERSION = "v7_tg_login_wipe_all";
         try {
-            if (localStorage.getItem('akirabrain_free_cond_v2') !== '1') {
-                localStorage.removeItem('akirabrain_tg_sub_akirabrain');
-                localStorage.removeItem('akirabrain_tg_share_v1');
-                localStorage.removeItem('akirabrain_tg_sub_intent');
-                localStorage.removeItem('akirabrain_tg_share_intent');
+            if (localStorage.getItem('akirabrain_reset_ver') !== CURRENT_RESET_VERSION) {
+                const kill = [];
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (!k) continue;
+                    if (
+                        k.startsWith('akirabrain') ||
+                        k.startsWith('sb-') ||
+                        k.indexOf('brain') !== -1
+                    ) kill.push(k);
+                }
+                kill.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+                try { sessionStorage.clear(); } catch (e) {}
+                localStorage.setItem('akirabrain_reset_ver', CURRENT_RESET_VERSION);
                 localStorage.setItem('akirabrain_free_cond_v2', '1');
             }
         } catch (e) {}
@@ -7500,6 +7512,17 @@ grinch: [
             }
         }
 
+        
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                if (!localStorage.getItem('akirabrain_current_user')) {
+                    setTimeout(function () {
+                        try { openAuthModal(); } catch (e) {}
+                    }, 600);
+                }
+            } catch (e) {}
+        });
+
         function openAuthModal() {
             playSound('click');
             document.getElementById('admin-pass-container').style.display = 'none';
@@ -7507,6 +7530,16 @@ grinch: [
             document.getElementById('auth-msg').innerText = '';
             renderSavedAccountsList();
             document.getElementById('auth-modal').style.display = 'flex';
+            try { mountTelegramLoginWidget(); } catch (e) {}
+            // if already in TG webapp — offer instant
+            try {
+                const wa = getTelegramWebAppUser();
+                if (wa) {
+                    const hint = document.getElementById('tg-login-hint');
+                    const acc = tgUserToAccount(wa);
+                    if (hint && acc) hint.textContent = 'Войти как ' + (acc.display || acc.username || 'Telegram');
+                }
+            } catch (e) {}
         }
 
         function renderSavedAccountsList() {
@@ -12569,32 +12602,48 @@ function switchMiniGame(gameId, event) {
             return null;
         }
 
+        function mountTelegramLoginWidget() {
+            const wrap = document.getElementById('tg-login-widget-wrap');
+            if (!wrap || wrap.dataset.ready === '1') return;
+            // Official Telegram Login Widget (works in browser if domain linked in BotFather)
+            wrap.innerHTML = '';
+            const s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://telegram.org/js/telegram-widget.js?22';
+            s.setAttribute('data-telegram-login', TG_BOT_USERNAME);
+            s.setAttribute('data-size', 'large');
+            s.setAttribute('data-radius', '12');
+            s.setAttribute('data-onauth', 'onTelegramAuth(user)');
+            s.setAttribute('data-request-access', 'write');
+            wrap.appendChild(s);
+            wrap.dataset.ready = '1';
+        }
+
         function loginViaTelegram() {
             playSound('click');
-            // 1) Already inside Telegram Mini App — instant login
+            // 1) Mini App — instant
             const wa = getTelegramWebAppUser();
             if (wa) {
                 const acc = tgUserToAccount(wa);
                 return completeTelegramLogin(acc);
             }
-            // 2) Browser: open bot / deep link, or Login Widget flow
-            // Try open bot in new tab; also show instructions
+            // 2) Try mount official widget
+            try { mountTelegramLoginWidget(); } catch (e) {}
+            // 3) Open bot
+            const url = 'https://t.me/' + TG_BOT_USERNAME + '?start=play';
             try {
-                const url = TG_BOT_LINK;
                 if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
                     Telegram.WebApp.openTelegramLink(url);
                 } else {
                     window.open(url, '_blank');
                 }
-            } catch (e) {
-                window.open(TG_BOT_LINK, '_blank');
-            }
+            } catch (e) { window.open(url, '_blank'); }
             const msg = document.getElementById('auth-msg');
             if (msg) {
                 msg.className = 'msg';
-                msg.innerText = 'Открой бота в Telegram и нажми Start / Открыть сайт — вход будет автоматическим. Если бот другой — напиши админу username бота.';
+                msg.innerText = '1) Открой @akirasbrain_bot  2) Нажми «Открыть приложение»  3) Вход будет автоматическим. В браузере — кнопка Telegram Login ниже/выше, если домен привязан в BotFather.';
             }
-            showToast('Открой игру через Telegram-бота для входа', 'info');
+            showToast('Открой @akirasbrain_bot → Открыть приложение', 'info');
         }
 
         // Login Widget callback (if widget script added on page)
